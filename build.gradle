@@ -1,0 +1,110 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+    id 'org.jetbrains.kotlin.plugin.compose' version "${kotlin_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = "compixel-fabric-${project.minecraft_version}"
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/compixel.accesswidener")
+}
+
+repositories {
+    mavenCentral()
+    google()
+    maven {
+        name = "Wintercogs"
+        url = "https://maven.wintercogs.com/releases"
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_language_kotlin_version}"
+
+    // 复用官方发布的 compixel-runtime-standard（含 Compose 1.12.0、Skiko 0.150.1、RuntimeInfo 及重定位 XZ）
+    implementation "dev.compixel:compixel-runtime-standard:${project.compixel_runtime_version}"
+    include "dev.compixel:compixel-runtime-standard:${project.compixel_runtime_version}"
+
+    // 通过 Fabric 原生 include 机制将 13 个配套运行时库打入 META-INF/jars
+    def compixelNestedLibs = [
+        "androidx.annotation:annotation-jvm:1.9.1",
+        "androidx.arch.core:core-common:2.2.0",
+        "androidx.collection:collection-jvm:1.5.0",
+        "androidx.lifecycle:lifecycle-runtime-compose-desktop:2.11.0",
+        "androidx.lifecycle:lifecycle-viewmodel-compose-desktop:2.11.0",
+        "androidx.navigationevent:navigationevent-compose-desktop:1.1.1",
+        "androidx.navigationevent:navigationevent-desktop:1.1.1",
+        "androidx.savedstate:savedstate-compose-desktop:1.4.0",
+        "androidx.savedstate:savedstate-desktop:1.4.0",
+        "org.jetbrains.kotlinx:atomicfu-jvm:0.28.0",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2",
+        "org.jetbrains.runtime:jbr-api:1.9.0",
+        "org.jspecify:jspecify:1.0.0"
+    ]
+    compixelNestedLibs.each { coord ->
+        implementation(coord) { transitive = false }
+        include(coord) { transitive = false }
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+kotlin {
+    jvmToolchain(25)
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = "compixel-fabric-${project.minecraft_version}"
+            from components.java
+        }
+    }
+    repositories {
+        mavenLocal()
+    }
+}

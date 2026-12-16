@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.compixel.forge.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "GuiRendererMixin",
+    "GameRendererFrameMixin",
+    "MinecraftBuiltinPackMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
