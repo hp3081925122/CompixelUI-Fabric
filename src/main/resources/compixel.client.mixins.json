@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.compixel.forge.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractContainerScreenSlotHighlightMixin",
+    "MinecraftBuiltinPackMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
