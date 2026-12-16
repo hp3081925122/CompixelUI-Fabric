@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "compixel",
+  "version": "${version}",
+  "name": "CompixelUI",
+  "description": "Jetpack Compose UI runtime and widget toolkit for Minecraft, ported to Fabric 1.20.1.",
+  "authors": [
+    "Frostbite",
+    "hp"
+  ],
+  "contact": {
+    "sources": "https://github.com/hp3081925122/CompixelUI-Fabric"
+  },
+  "license": "MIT",
+  "icon": "compixel-logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.compixel.forge.CompixelCommon"
+    ],
+    "client": [
+      "dev.compixel.forge.CompixelClient"
+    ]
+  },
+  "mixins": [
+    "compixel.mixins.json",
+    {
+      "config": "compixel.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "accessWidener": "compixel.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.0.1",
+    "fabric-language-kotlin": ">=1.13.7+kotlin.2.2.21"
+  }
+}
